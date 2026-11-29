@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kestrel Home | Pre-Dispatch Returns Risk Operations</title>
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">KH</div>
+        <div>
+          <div class="brand-title">Kestrel Home</div>
+          <div class="brand-sub">D2C Returns Risk Ops</div>
+        </div>
+      </div>
+
+      <nav class="nav-menu" aria-label="Primary navigation">
+        <button class="nav-item active" data-section="overview">Overview Dashboard</button>
+        <button class="nav-item" data-section="analysis">Order Risk Analysis</button>
+        <button class="nav-item" data-section="predict">Single-Order Predictor</button>
+        <button class="nav-item" data-section="orders">Orders Queue</button>
+        <button class="nav-item" data-section="performance">Model Performance</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="health-pill" id="api-health-pill">
+          <span class="dot"></span>
+          <span id="api-health-text">Checking API...</span>
+        </div>
+        <div class="policy-ref">Policy Ref: Ops v4.1 (₹1,150 return / ₹45 call)</div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">Overview Dashboard</h1>
+          <p class="subtitle">Pre-dispatch return probability scoring, Shield-aware actioning, and policy cost control</p>
+        </div>
+        <div class="topbar-meta" id="model-badge-bar">
+          <span class="badge badge-neutral" id="active-model-badge">Model: Loading...</span>
+        </div>
+      </header>
+
+      <div id="pending-banner" class="alert alert-warning hidden">
+        <strong>Pipeline outputs pending:</strong> Real model metrics and scored orders appear once <code>train.csv</code>, <code>test_unlabelled.csv</code>, and <code>sample_submission.csv</code> are placed in <code>data/raw/</code> and <code>python3 -m src.pipeline</code> is executed. No simulated numbers are displayed.
+      </div>
+
+      <!-- SECTION A: OVERVIEW DASHBOARD -->
+      <section id="section-overview" class="view-section active">
+        <div class="kpi-grid">
+          <div class="card kpi-card">
+            <div class="kpi-label">Total Orders Analysed</div>
+            <div class="kpi-value" id="kpi-total-orders">—</div>
+            <div class="kpi-note">Pre-dispatch queue</div>
+          </div>
+          <div class="card kpi-card kpi-high">
+            <div class="kpi-label">High-Risk Orders</div>
+            <div class="kpi-value" id="kpi-high-orders">—</div>
+            <div class="kpi-note" id="kpi-high-note">Manual review / VIP call</div>
+          </div>
+          <div class="card kpi-card kpi-medium">
+            <div class="kpi-label">Medium-Risk Orders</div>
+            <div class="kpi-value" id="kpi-medium-orders">—</div>
+            <div class="kpi-note" id="kpi-medium-note">₹45 confirmation call</div>
+          </div>
+          <div class="card kpi-card kpi-low">
+            <div class="kpi-label">Low-Risk Orders</div>
+            <div class="kpi-value" id="kpi-low-orders">—</div>
+            <div class="kpi-note">Auto-dispatch</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h2>Return Risk Distribution</h2>
+              <span class="caption">Scored recent orders by predicted probability bucket</span>
+            </div>
+            <div id="chart-risk-dist" class="chart-box"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Historical Monthly Return Rate</h2>
+              <span class="caption">Chronological trend from historical orders</span>
+            </div>
+            <div id="chart-monthly-trend" class="chart-box"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h2>Validation Performance Snapshot</h2>
+              <span class="caption">Unseen chronological holdout period</span>
+            </div>
+            <div class="mini-metrics-grid" id="overview-model-kpis"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Policy Strategy Financial Estimates</h2>
+              <span class="caption">Validation estimates only (not guaranteed savings)</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="overview-financial-table">
+                <thead>
+                  <tr>
+                    <th>Strategy</th>
+                    <th>Calls</th>
+                    <th>Holds</th>
+                    <th>Est. Net Savings (₹)</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION B: ORDER RISK ANALYSIS -->
+      <section id="section-analysis" class="view-section">
+        <div class="card">
+          <div class="card-header">
+            <h2>Order Risk Analysis</h2>
+            <span class="caption">Search any scored order ID to inspect probability, risk factors, and action</span>
+          </div>
+          <form id="order-search-form" class="search-bar">
+            <input type="text" id="order-search-input" placeholder="Enter Order ID (e.g. KH-...)" required />
+            <button type="submit" class="btn btn-primary">Inspect Order</button>
+          </form>
+          <div id="quick-order-chips" class="chip-row"></div>
+        </div>
+
+        <div id="order-analysis-error" class="alert alert-danger hidden"></div>
+
+        <div id="order-analysis-result" class="grid-2 hidden">
+          <div class="card">
+            <div class="card-header">
+              <h2 id="detail-order-id">Order —</h2>
+              <span id="detail-risk-badge" class="badge">—</span>
+            </div>
+            <div class="prob-meter-wrap">
+              <div class="prob-meter-header">
+                <span>Predicted Return Probability</span>
+                <strong id="detail-prob-pct">0.0%</strong>
+              </div>
+              <div class="prob-bar-track">
+                <div id="detail-prob-bar" class="prob-bar-fill"></div>
+              </div>
+            </div>
+            <div class="action-callout" id="detail-action-box"></div>
+            <dl class="detail-kv" id="detail-order-kv"></dl>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Main Prediction Reasons</h2>
+              <span class="caption">Per-order feature attribution</span>
+            </div>
+            <ul id="detail-reasons-list" class="reasons-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION C: PREDICTION TOOL -->
+      <section id="section-predict" class="view-section">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h2>Live Pre-Dispatch Prediction Tool</h2>
+              <span class="caption">Submits directly to <code>POST /api/predict</code></span>
+            </div>
+            <form id="predict-form" class="form-grid">
+              <label>Order ID <input name="order_id" value="KH-LIVE-001" required /></label>
+              <label>Placed At (IST) <input name="order_placed_at" value="2026-11-29 14:30:00" required /></label>
+              <label>Customer ID <input name="customer_id" value="KC100005" required /></label>
+              <label>SKU
+                <select name="sku" id="predict-sku-select" required></select>
+              </label>
+              <label>Sales Channel
+                <select name="sales_channel">
+                  <option value="app">app</option>
+                  <option value="web">web</option>
+                  <option value="marketplace">marketplace</option>
+                  <option value="partner_outlet">partner_outlet</option>
+                </select>
+              </label>
+              <label>Payment Mode
+                <select name="payment_mode">
+                  <option value="cod">cod</option>
+                  <option value="prepaid_upi">prepaid_upi</option>
+                  <option value="prepaid_card">prepaid_card</option>
+                  <option value="emi">emi</option>
+                </select>
+              </label>
+              <label>Discount (%) <input type="number" step="0.1" min="0" max="100" name="discount_pct" value="15" required /></label>
+              <label>Quantity <input type="number" min="1" max="100" name="qty" value="1" required /></label>
+              <label>Order Value (INR) <input type="number" step="1" min="1" name="order_value_inr" id="predict-order-value" value="5524" required /></label>
+              <label>Promised Delivery (Days) <input type="number" min="0" max="60" name="promised_delivery_days" value="4" required /></label>
+              <label>Delivery Pincode <input name="delivery_pincode" value="560001" maxlength="6" required /></label>
+              <label>Is Gift
+                <select name="is_gift">
+                  <option value="N">N</option>
+                  <option value="Y">Y</option>
+                </select>
+              </label>
+              <label>Prior Orders <input type="number" min="0" name="customer_prior_orders" value="2" required /></label>
+              <label>Prior Returns <input type="number" min="0" name="customer_prior_returns" value="1" required /></label>
+              <label>Shield Member
+                <select name="shield_member">
+                  <option value="N">N</option>
+                  <option value="Y">Y</option>
+                </select>
+              </label>
+              <label>Source
+                <select name="source">
+                  <option value="crm">crm</option>
+                  <option value="partner_feed">partner_feed</option>
+                </select>
+              </label>
+              <label class="full-span">Delivery Note
+                <input name="delivery_note" value="Call before delivery" />
+              </label>
+              <div class="full-span form-actions">
+                <button type="submit" class="btn btn-primary">Run Risk Prediction</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>API Prediction Output</h2>
+              <span class="caption">Real-time model scoring &amp; explainability</span>
+            </div>
+            <div id="predict-error" class="alert alert-danger hidden"></div>
+            <div id="predict-placeholder" class="empty-state">
+              Submit an order on the left to inspect live return probability, reasons, and recommended employee action.
+            </div>
+            <div id="predict-result" class="hidden">
+              <div class="prob-meter-wrap">
+                <div class="prob-meter-header">
+                  <span>Return Probability (<span id="pred-order-id"></span>)</span>
+                  <span id="pred-risk-badge" class="badge">—</span>
+                </div>
+                <div class="score-hero" id="pred-prob-pct">0.0%</div>
+                <div class="prob-bar-track">
+                  <div id="pred-prob-bar" class="prob-bar-fill"></div>
+                </div>
+              </div>
+              <div class="action-callout" id="pred-action-box"></div>
+              <h3 class="subhead">Key Risk Drivers</h3>
+              <ul id="pred-reasons-list" class="reasons-list"></ul>
+              <div class="meta-footnote" id="pred-meta-footnote"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION D: ORDERS TABLE -->
+      <section id="section-orders" class="view-section">
+        <div class="card">
+          <div class="card-header">
+            <h2>Scored Orders Queue</h2>
+            <span class="caption" id="orders-count-caption">Showing recent orders</span>
+          </div>
+          <div class="table-controls">
+            <input type="text" id="orders-search" placeholder="Search Order ID, SKU, family, channel..." />
+            <select id="orders-risk-filter">
+              <option value="ALL">All Risk Levels</option>
+              <option value="High">High Risk</option>
+              <option value="Medium">Medium Risk</option>
+              <option value="Low">Low Risk</option>
+            </select>
+            <select id="orders-sort-by">
+              <option value="risk_score">Sort by Risk Score</option>
+              <option value="order_value_inr">Sort by Order Value</option>
+              <option value="order_placed_at">Sort by Date</option>
+              <option value="order_id">Sort by Order ID</option>
+            </select>
+            <select id="orders-sort-dir">
+              <option value="desc">Descending</option>
+              <option value="asc">Ascending</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="orders-table">
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Product</th>
+                  <th>Channel / Pay</th>
+                  <th>Value (₹)</th>
+                  <th>Risk Score</th>
+                  <th>Risk Level</th>
+                  <th>Recommended Action</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION E: MODEL PERFORMANCE -->
+      <section id="section-performance" class="view-section">
+        <div class="alert alert-info">
+          <strong>Validation vs. Hidden Test Scope:</strong> Metrics below are measured strictly on the <strong>unseen chronological historical holdout</strong>. Actual performance on the unlabelled recent orders (<code>test_unlabelled.csv</code>) is unknown prior to return outcomes and is never extrapolated.
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h2>Validation Metrics (Selected Model)</h2>
+              <span class="caption" id="perf-split-meta">—</span>
+            </div>
+            <div class="mini-metrics-grid" id="perf-metrics-grid"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Confusion Matrix (Optimal F1 Threshold)</h2>
+              <span class="caption" id="perf-cm-caption">—</span>
+            </div>
+            <div id="perf-confusion-matrix" class="cm-grid"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Candidate Model Comparison</h2>
+            <span class="caption">Chronological holdout evaluation across model families</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="perf-comparison-table">
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>ROC-AUC</th>
+                  <th>PR-AUC</th>
+                  <th>Accuracy (0.5)</th>
+                  <th>Precision (Opt)</th>
+                  <th>Recall (Opt)</th>
+                  <th>F1 (Opt)</th>
+                  <th>Brier Score</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h2>Top Predictive Features</h2>
+              <span class="caption">Pre-dispatch signals only (post-dispatch leakage excluded)</span>
+            </div>
+            <div id="perf-top-features" class="chart-box"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Known Model Limitations</h2>
+              <span class="caption">Operational guardrails &amp; assumptions</span>
+            </div>
+            <ul class="limitations-list">
+              <li><strong>No post-dispatch signals:</strong> <code>last_service_event_type</code> and <code>pickup_scheduled_at</code> are intentionally excluded to prevent export-day target leakage.</li>
+              <li><strong>Gateway &amp; migration drift:</strong> October festive payment-gateway scaling anomalies and the Oct 2025 Zoho-to-CRM shift may alter raw distributions over time.</li>
+              <li><strong>Walk-in default pincodes:</strong> Orders with <code>000000</code> lack delivery address granularity.</li>
+              <li><strong>Shield VIP sensitivity:</strong> Shield members return more freely under 30-day free returns; holding their orders risks high-LTV churn.</li>
+              <li><strong>Hidden test uncertainty:</strong> Chronological validation estimates historical generalization, not guaranteed live test accuracy.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

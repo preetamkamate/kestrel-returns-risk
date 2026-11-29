@@ -1,0 +1,219 @@
+{
+  "total_historical_orders_dedup": 10504,
+  "overall_return_rate": 0.1142,
+  "total_returns": 1200,
+  "cleaning_report": {
+    "raw_rows": 11155,
+    "deduplicated_rows": 10504,
+    "duplicate_order_ids_removed": 651,
+    "reimported_partner_orders": 651,
+    "leakage_columns_dropped": [
+      "last_service_event_type",
+      "pickup_scheduled_at",
+      "returned"
+    ],
+    "default_pincode_rows": 848,
+    "order_value_scale_anomalies_fixed": 700,
+    "missing_customer_joins": 0,
+    "missing_product_joins": 0,
+    "missing_values_before": {
+      "delivery_note": 2752,
+      "pickup_scheduled_at": 9855
+    },
+    "post_crm_migration_rows": 6334
+  },
+  "monthly_trend": [
+    {
+      "month": "2025-04",
+      "orders": 661,
+      "returns": 99,
+      "return_rate": 0.1498
+    },
+    {
+      "month": "2025-05",
+      "orders": 674,
+      "returns": 81,
+      "return_rate": 0.1202
+    },
+    {
+      "month": "2025-06",
+      "orders": 678,
+      "returns": 64,
+      "return_rate": 0.0944
+    },
+    {
+      "month": "2025-07",
+      "orders": 736,
+      "returns": 87,
+      "return_rate": 0.1182
+    },
+    {
+      "month": "2025-08",
+      "orders": 714,
+      "returns": 92,
+      "return_rate": 0.1289
+    },
+    {
+      "month": "2025-09",
+      "orders": 707,
+      "returns": 60,
+      "return_rate": 0.0849
+    },
+    {
+      "month": "2025-10",
+      "orders": 700,
+      "returns": 81,
+      "return_rate": 0.1157
+    },
+    {
+      "month": "2025-11",
+      "orders": 698,
+      "returns": 74,
+      "return_rate": 0.106
+    },
+    {
+      "month": "2025-12",
+      "orders": 684,
+      "returns": 70,
+      "return_rate": 0.1023
+    },
+    {
+      "month": "2026-01",
+      "orders": 719,
+      "returns": 81,
+      "return_rate": 0.1127
+    },
+    {
+      "month": "2026-02",
+      "orders": 664,
+      "returns": 85,
+      "return_rate": 0.128
+    },
+    {
+      "month": "2026-03",
+      "orders": 743,
+      "returns": 81,
+      "return_rate": 0.109
+    },
+    {
+      "month": "2026-04",
+      "orders": 705,
+      "returns": 85,
+      "return_rate": 0.1206
+    },
+    {
+      "month": "2026-05",
+      "orders": 722,
+      "returns": 83,
+      "return_rate": 0.115
+    },
+    {
+      "month": "2026-06",
+      "orders": 699,
+      "returns": 77,
+      "return_rate": 0.1102
+    }
+  ],
+  "segment_breakdowns": {
+    "sales_channel": [
+      {
+        "label": "marketplace",
+        "orders": 2869,
+        "return_rate": 0.1356
+      },
+      {
+        "label": "web",
+        "orders": 2766,
+        "return_rate": 0.1117
+      },
+      {
+        "label": "app",
+        "orders": 3582,
+        "return_rate": 0.1075
+      },
+      {
+        "label": "partner_outlet",
+        "orders": 1287,
+        "return_rate": 0.0909
+      }
+    ],
+    "payment_mode": [
+      {
+        "label": "cod",
+        "orders": 3152,
+        "return_rate": 0.1881
+      },
+      {
+        "label": "emi",
+        "orders": 1278,
+        "return_rate": 0.0908
+      },
+      {
+        "label": "prepaid_card",
+        "orders": 2153,
+        "return_rate": 0.0882
+      },
+      {
+        "label": "prepaid_upi",
+        "orders": 3921,
+        "return_rate": 0.0768
+      }
+    ],
+    "family": [
+      {
+        "label": "Robot Vacuum",
+        "orders": 1554,
+        "return_rate": 0.195
+      },
+      {
+        "label": "Water Purifier",
+        "orders": 1451,
+        "return_rate": 0.1482
+      },
+      {
+        "label": "Air Fryer",
+        "orders": 1516,
+        "return_rate": 0.1201
+      },
+      {
+        "label": "Room Heater",
+        "orders": 1525,
+        "return_rate": 0.1167
+      },
+      {
+        "label": "Induction Cooktop",
+        "orders": 1476,
+        "return_rate": 0.0827
+      },
+      {
+        "label": "Mixer Grinder",
+        "orders": 1451,
+        "return_rate": 0.0675
+      },
+      {
+        "label": "Ceiling Fan",
+        "orders": 1531,
+        "return_rate": 0.0666
+      }
+    ],
+    "source": [
+      {
+        "label": "crm",
+        "orders": 10504,
+        "return_rate": 0.1142
+      }
+    ],
+    "shield_member": [
+      {
+        "label": "Non-Shield",
+        "orders": 8177,
+        "return_rate": 0.0938
+      },
+      {
+        "label": "Shield Member",
+        "orders": 2327,
+        "return_rate": 0.1861
+      }
+    ]
+  }
+}

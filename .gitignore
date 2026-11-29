@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment variables
+.env
+
+# Raw & processed private datasets (Ops Policy §10: do not upload customer/order data to public repos)
+data/
+
+# Logs & OS artifacts
+*.log
+.DS_Store
+
+# Ensure required root submission deliverable is always tracked
+!predictions.csv

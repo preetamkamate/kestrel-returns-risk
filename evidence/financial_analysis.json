@@ -1,0 +1,86 @@
+{
+  "policy_parameters": {
+    "return_cost_inr": 1150.0,
+    "confirmation_call_cost_inr": 45.0,
+    "call_return_prevention_rate": 0.35,
+    "hold_cancellation_rate": 0.12,
+    "assumed_gross_margin_rate": 0.28
+  },
+  "validation_orders_count": 2101,
+  "validation_actual_returns": 242,
+  "baseline_do_nothing_cost_inr": 278300.0,
+  "recommended_thresholds": {
+    "medium_risk_call_threshold": 0.08,
+    "high_risk_hold_threshold": 0.54
+  },
+  "strategies": [
+    {
+      "name": "Baseline (No Intervention)",
+      "t_call": null,
+      "t_hold": null,
+      "orders_called": 0,
+      "orders_held": 0,
+      "shield_orders_held": 0,
+      "estimated_cancellations": 0.0,
+      "estimated_returns_prevented": 0.0,
+      "gross_return_savings_inr": 0.0,
+      "intervention_call_cost_inr": 0.0,
+      "false_positive_hold_cancel_loss_inr": 0.0,
+      "remaining_false_negative_return_cost_inr": 278300.0,
+      "estimated_net_savings_inr": 0.0,
+      "notes": "All returned orders incur Rs 1,150 operational loss on top of refund."
+    },
+    {
+      "name": "Naive Flag & Hold (Hold All Flagged Orders >24h)",
+      "t_call": null,
+      "t_hold": 0.54,
+      "orders_called": 0,
+      "orders_held": 34,
+      "shield_orders_held": 18,
+      "estimated_cancellations": 4.1,
+      "estimated_returns_prevented": 13.5,
+      "gross_return_savings_inr": 15525.0,
+      "intervention_call_cost_inr": 0.0,
+      "false_positive_hold_cancel_loss_inr": 4079.76,
+      "remaining_false_negative_return_cost_inr": 262775.0,
+      "estimated_net_savings_inr": 11445.24
+    },
+    {
+      "name": "Confirmation Call Only (No Holds)",
+      "t_call": 0.08,
+      "t_hold": null,
+      "orders_called": 903,
+      "orders_held": 0,
+      "shield_orders_held": 0,
+      "estimated_cancellations": 0.0,
+      "estimated_returns_prevented": 67.2,
+      "gross_return_savings_inr": 77280.0,
+      "intervention_call_cost_inr": 40635.0,
+      "false_positive_hold_cancel_loss_inr": 0.0,
+      "remaining_false_negative_return_cost_inr": 201020.0,
+      "estimated_net_savings_inr": 36645.0
+    },
+    {
+      "name": "Recommended Tiered Strategy (Call + Selective Non-Shield Hold)",
+      "t_call": 0.08,
+      "t_hold": 0.54,
+      "orders_called": 887,
+      "orders_held": 16,
+      "shield_orders_held": 0,
+      "estimated_cancellations": 1.9,
+      "estimated_returns_prevented": 69.2,
+      "gross_return_savings_inr": 79522.5,
+      "intervention_call_cost_inr": 39915.0,
+      "false_positive_hold_cancel_loss_inr": 1555.96,
+      "remaining_false_negative_return_cost_inr": 198777.5,
+      "estimated_net_savings_inr": 38051.54
+    }
+  ],
+  "break_even": {
+    "call_break_even_prob": 0.1118,
+    "expected_return_loss_per_return_inr": 1150.0,
+    "expected_call_cost_inr": 45.0,
+    "estimated_hold_cancel_loss_per_held_good_order_inr": 273.52
+  },
+  "disclaimer": "All financial impacts are validation-based estimates using Operations Policy v4.1 unit costs and assumed 28% contribution margin on cancelled good orders, not guaranteed savings."
+}

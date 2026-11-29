@@ -1,0 +1,15 @@
+{
+  "model_name": "logistic_regression",
+  "base_model_type": "logistic_regression",
+  "trained_at_utc": "2026-11-29T07:39:22.784290+00:00",
+  "feature_count": 159,
+  "thresholds": {
+    "medium_risk_call": 0.08,
+    "high_risk_hold": 0.54,
+    "optimal_f1": 0.19
+  },
+  "validation_roc_auc": 0.7847683149653907,
+  "validation_pr_auc": 0.4070639925407467,
+  "validation_accuracy_at_optimal_f1": 0.8419800095192765,
+  "validation_f1_at_optimal_f1": 0.4050179211469534
+}

@@ -167,6 +167,36 @@
       `
       )
       .join("");
+
+    const breakdowns = data.segment_breakdowns || {};
+    const segConfig = [
+      { key: "payment_mode", title: "By Payment Mode" },
+      { key: "shield_member", title: "By Kestrel Shield Status" },
+      { key: "family", title: "By Product Family" },
+      { key: "sales_channel", title: "By Sales Channel" },
+    ];
+    const insightsEl = document.getElementById("overview-segment-insights");
+    if (insightsEl) {
+      insightsEl.innerHTML = segConfig
+        .map(({ key, title }) => {
+          const items = breakdowns[key] || [];
+          const maxRate = Math.max(...items.map((x) => x.return_rate), 0.01);
+          const bars = items
+            .map((item) => {
+              const w = Math.max(4, (item.return_rate / maxRate) * 100);
+              return `
+                <div class="bar-row">
+                  <span title="${item.label} (${item.orders} orders)">${item.label}</span>
+                  <div class="bar-track"><div class="bar-fill" style="width:${w.toFixed(1)}%"></div></div>
+                  <strong>${formatPct(item.return_rate)}</strong>
+                </div>
+              `;
+            })
+            .join("");
+          return `<div class="insight-group"><h3>${title}</h3>${bars}</div>`;
+        })
+        .join("");
+    }
   }
 
   async function loadOrdersTable() {
@@ -350,6 +380,30 @@
         display: `${(f.importance * 100).toFixed(1)}%`,
       }))
     );
+
+    const errTbody = document.querySelector("#perf-error-table tbody");
+    if (errTbody) {
+      const segs = ev.error_analysis?.segments || {};
+      const selectedRows = [
+        ...(segs.payment_mode || []),
+        ...(segs.shield_member || []),
+        ...(segs.sales_channel || []),
+      ];
+      errTbody.innerHTML = selectedRows
+        .map(
+          (r) => `
+          <tr>
+            <td>${r.segment}</td>
+            <td>${r.orders}</td>
+            <td>${formatPct(r.actual_return_rate)}</td>
+            <td>${formatPct(r.mean_pred_prob)}</td>
+            <td>${r.fp_count}</td>
+            <td>${r.fn_count}</td>
+          </tr>
+        `
+        )
+        .join("");
+    }
   }
 
   document.getElementById("order-search-form").addEventListener("submit", (e) => {
@@ -366,10 +420,13 @@
   document.getElementById("predict-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const form = e.target;
+    const submitBtn = document.getElementById("predict-submit-btn");
     const errEl = document.getElementById("predict-error");
     const resEl = document.getElementById("predict-result");
     const placeholder = document.getElementById("predict-placeholder");
     errEl.classList.add("hidden");
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Scoring Order...";
 
     const fd = new FormData(form);
     const payload = {
@@ -439,6 +496,9 @@
     } catch (err) {
       errEl.textContent = `Network error calling /api/predict: ${err.message}`;
       errEl.classList.remove("hidden");
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Run Risk Prediction";
     }
   });
 

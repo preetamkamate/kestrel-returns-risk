@@ -116,17 +116,24 @@ Open `http://127.0.0.1:8000` after starting FastAPI. Screens:
 5. Model Performance (validation metrics, confusion matrix, limitations)
 
 ## 12. Installation & 13. How to Run
+The repository includes the pre-trained `models/model_bundle.joblib`, `models/product_catalog.json`, `predictions.csv`, and `evidence/*.json` artifacts so you can run the API and dashboard **on a clean machine immediately** without `data/raw/` or any paid API keys:
+
 ```bash
+git clone https://github.com/preetamkamate/kestrel-returns-risk.git
+cd kestrel-returns-risk
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 
-# 1. Place the assignment files in data/raw/ (including train.csv, test_unlabelled.csv, sample_submission.csv)
-# 2. Run chronological training, evaluation, and predictions.csv generation:
-python3 -m src.pipeline
-
-# 3. Start the FastAPI server (API + Web UI):
+# Start the FastAPI server (API + Web UI) directly using the saved model bundle:
 uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+Open `http://127.0.0.1:8000` in your browser.
+
+*(Optional — only if retraining from raw datasets)*: Place the 8 assignment files in `data/raw/` and run:
+```bash
+python3 -m src.pipeline
 ```
 
 ## 14. Testing Instructions

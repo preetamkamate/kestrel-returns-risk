@@ -233,3 +233,30 @@ def test_frontend_and_dashboard_endpoints_integration(trained_client):
     perf = client.get("/api/model-performance")
     assert perf.status_code == 200
     assert perf.json()["ready"] is True
+
+
+def test_clean_machine_startup_without_raw_data_directory(tmp_path: Path):
+    """Verify the app boots and predicts using committed models/ and evidence/ when data/ is absent."""
+    svc = ModelService(
+        data_dir=tmp_path / "nonexistent_data_dir",
+    )
+    app.dependency_overrides[get_model_service] = lambda: svc
+    try:
+        with TestClient(app) as client:
+            health = client.get("/api/health")
+            assert health.status_code == 200
+            assert health.json()["status"] == "healthy"
+            assert health.json()["model_loaded"] is True
+            assert health.json()["data_artifacts_ready"] is True
+
+            cat = client.get("/api/catalog")
+            assert cat.status_code == 200
+            assert len(cat.json()["products"]) == 21
+
+            payload = _valid_order_payload()
+            payload["shield_member"] = "N"
+            pred = client.post("/api/predict", json=payload)
+            assert pred.status_code == 200
+            assert 0.0 <= pred.json()["return_probability"] <= 1.0
+    finally:
+        app.dependency_overrides.clear()

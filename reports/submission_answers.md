@@ -10,7 +10,7 @@
 
 3. **How do you know it works?**
    - Executed `python3 -m src.pipeline` end-to-end on the real datasets: processed `11,155` raw training rows (`10,504` after removing `651` duplicate `partner_feed` rows, normalizing `700` October 2025 100x gateway anomalies, and dropping leakage columns), validated `predictions.csv` (`2,096` rows matching `sample_submission.csv` order/IDs, `mean=0.1084`, range `0.0054–0.9745`, zero nulls/duplicates).
-   - Ran full `pytest` suite (`python3 -m pytest -v`, 11/11 passed) covering leakage guards, chronological splits, CSV validation, FastAPI schema/error/null/boundary/model-failure checks, batch-vs-API consistency, and UI/API integration, plus verified the live `uvicorn` server & dashboard endpoints.
+   - Ran full `pytest` suite (`python3 -m pytest -v`, 12/12 passed) covering leakage guards, chronological splits, CSV validation, FastAPI schema/error/null/boundary/model-failure checks, clean-machine startup without `data/raw/`, batch-vs-API consistency, and UI/API integration, plus verified the live `uvicorn` server & dashboard endpoints.
 
 4. **Did you change or challenge the client's ask?**
    Yes, in three evidence-backed ways:
@@ -56,5 +56,8 @@
     https://github.com/preetamkamate/kestrel-returns-risk
 
 13. **Cost per prediction and monthly cost at 700 orders.**
-    - **ML inference cost:** **₹0.00 per prediction** and **₹0.00/month** at 700 orders (runs locally in FastAPI with `scikit-learn` + `joblib`; zero external API fees, excluding fixed base server hosting).
-    - **Estimated operational call cost at ~700 orders/month:** Based on `test_unlabelled.csv` scoring (`837` medium-risk orders out of `2,096` = `39.93%` call rate, or ~`280` calls/month at 700 orders/month), outsourced confirmation calls at ₹45/call would cost approximately **~₹12,600/month** (`280 × ₹45`) — strictly an operational estimate from scored proportions, not guaranteed spend.
+    - **ML inference cost:** `₹0.00` per prediction; at `700` orders/month: `700 × ₹0.00 = ₹0.00/month` (runs locally inside FastAPI with `scikit-learn` + `joblib`; zero external API/token billing, excluding fixed base server hosting).
+    - **Operational confirmation-call cost arithmetic (at 700 orders/month):** In `test_unlabelled.csv` (`n = 2,096` orders), **860 orders** (`837` Medium Risk + `23` High-Risk Shield VIPs) route to the ₹45 confirmation call queue:
+      - Call rate: `860 / 2,096 = 41.0305%`
+      - Expected calls at 700 orders/month: `700 × 0.410305 = 287.21` calls/month
+      - Expected monthly call cost: `287.21 × ₹45 = ₹12,924.62/month` (**~₹12,925/month**, or `₹18.46` blended call cost per order across all 700 orders) — *strictly an operational estimate from scored proportions, not guaranteed spend*.

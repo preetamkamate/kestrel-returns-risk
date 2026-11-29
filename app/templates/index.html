@@ -121,6 +121,14 @@
             </div>
           </div>
         </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Historical Business Insights by Segment</h2>
+            <span class="caption">Actual return rates across payment mode, Shield status, product family, and channel</span>
+          </div>
+          <div id="overview-segment-insights" class="insights-grid"></div>
+        </div>
       </section>
 
       <!-- SECTION B: ORDER RISK ANALYSIS -->
@@ -201,7 +209,7 @@
               </label>
               <label>Discount (%) <input type="number" step="0.1" min="0" max="100" name="discount_pct" value="15" required /></label>
               <label>Quantity <input type="number" min="1" max="100" name="qty" value="1" required /></label>
-              <label>Order Value (INR) <input type="number" step="1" min="1" name="order_value_inr" id="predict-order-value" value="5524" required /></label>
+              <label>Order Value (INR) <input type="number" step="0.01" min="0.01" name="order_value_inr" id="predict-order-value" value="5524" required /></label>
               <label>Promised Delivery (Days) <input type="number" min="0" max="60" name="promised_delivery_days" value="4" required /></label>
               <label>Delivery Pincode <input name="delivery_pincode" value="560001" maxlength="6" required /></label>
               <label>Is Gift
@@ -228,12 +236,12 @@
                 <input name="delivery_note" value="Call before delivery" />
               </label>
               <div class="full-span form-actions">
-                <button type="submit" class="btn btn-primary">Run Risk Prediction</button>
+                <button type="submit" id="predict-submit-btn" class="btn btn-primary">Run Risk Prediction</button>
               </div>
             </form>
           </div>
 
-          <div class="card">
+          <div class="card" aria-live="polite">
             <div class="card-header">
               <h2>API Prediction Output</h2>
               <span class="caption">Real-time model scoring &amp; explainability</span>
@@ -366,17 +374,39 @@
 
           <div class="card">
             <div class="card-header">
-              <h2>Known Model Limitations</h2>
-              <span class="caption">Operational guardrails &amp; assumptions</span>
+              <h2>Error Analysis by Segment (Validation)</h2>
+              <span class="caption">Actual vs. predicted rates and FP / FN counts at optimal F1 threshold</span>
             </div>
-            <ul class="limitations-list">
-              <li><strong>No post-dispatch signals:</strong> <code>last_service_event_type</code> and <code>pickup_scheduled_at</code> are intentionally excluded to prevent export-day target leakage.</li>
-              <li><strong>Gateway &amp; migration drift:</strong> October festive payment-gateway scaling anomalies and the Oct 2025 Zoho-to-CRM shift may alter raw distributions over time.</li>
-              <li><strong>Walk-in default pincodes:</strong> Orders with <code>000000</code> lack delivery address granularity.</li>
-              <li><strong>Shield VIP sensitivity:</strong> Shield members return more freely under 30-day free returns; holding their orders risks high-LTV churn.</li>
-              <li><strong>Hidden test uncertainty:</strong> Chronological validation estimates historical generalization, not guaranteed live test accuracy.</li>
-            </ul>
+            <div class="table-wrap">
+              <table class="data-table" id="perf-error-table">
+                <thead>
+                  <tr>
+                    <th>Segment</th>
+                    <th>Orders</th>
+                    <th>Actual Rate</th>
+                    <th>Pred Mean</th>
+                    <th>FP</th>
+                    <th>FN</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
           </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Known Model Limitations</h2>
+            <span class="caption">Operational guardrails &amp; assumptions</span>
+          </div>
+          <ul class="limitations-list">
+            <li><strong>No post-dispatch signals:</strong> <code>last_service_event_type</code> and <code>pickup_scheduled_at</code> are intentionally excluded to prevent export-day target leakage.</li>
+            <li><strong>Gateway &amp; migration drift:</strong> October festive payment-gateway scaling anomalies and the Oct 2025 Zoho-to-CRM shift may alter raw distributions over time.</li>
+            <li><strong>Walk-in default pincodes:</strong> Orders with <code>000000</code> lack delivery address granularity.</li>
+            <li><strong>Shield VIP sensitivity:</strong> Shield members return more freely under 30-day free returns; holding their orders risks high-LTV churn.</li>
+            <li><strong>Hidden test uncertainty:</strong> Chronological validation estimates historical generalization, not guaranteed live test accuracy.</li>
+          </ul>
         </div>
       </section>
     </main>

@@ -12,8 +12,13 @@
 Do **not** deploy a blanket "flag and auto-hold" policy on all risky orders, and do **not** target a 95% pre-dispatch accuracy claim. Instead, adopt a **three-tier Shield-aware dispatch strategy** driven by calibrated pre-dispatch return probability:
 
 1. **Low Risk (`p < 8.0%`, 1,215 of 2,096 recent orders):** Auto-dispatch immediately with ₹0 intervention cost.
-2. **Medium Risk (`8.0% <= p < 54.0%`, 837 recent orders) & High-Risk Shield VIPs:** Place a **₹45 pre-dispatch confirmation call** (which prevented ~35% of returns in the spring pilot) to verify model fit, delivery address, and purchase intent—avoiding the 12% >24h hold cancellation penalty and protecting high-LTV Shield members.
-3. **High Risk Non-Shield (`p >= 54.0%`, 44 recent orders):** Route to same-day manual verification review rather than silent >24h holds.
+2. **Medium Risk (`8.0% <= p < 54.0%`, 837 orders) & High-Risk Shield VIPs (23 orders):** Place a **₹45 pre-dispatch confirmation call** (`860` orders = `41.0%`, which prevented ~35% of returns in the spring pilot) to verify model fit, address, and intent—avoiding the 12% >24h hold cancellation penalty and protecting high-LTV Shield members.
+3. **High Risk Non-Shield (`p >= 54.0%`, 21 orders = `1.0%`):** Route to same-day (<24h) manual verification review rather than silent >24h holds.
+
+**Operational Threshold & False-Positive / False-Negative Trade-off:**
+- **False Negative (missed return):** Costs **₹1,150** in reverse logistics, QC, and write-down on top of the refund.
+- **False Positive on a Hold:** Costs **~₹274** on average per held good order (from the 12% cancellation rate on >24h holds) plus VIP churn risk—nearly **6× more expensive than a ₹45 phone call**.
+- Therefore, we set a low **8.0% call threshold** (below the 11.2% theoretical break-even so we catch more returns cheaply by phone) and a strict **54.0% manual-hold threshold** applied **only to non-Shield orders**.
 
 ## 2. Model Performance (Chronological Validation)
 - **Validation Method:** Chronological holdout on 10,504 deduplicated historical orders (`2025-04-01` to `2026-06-30`; 651 `partner_feed` re-imports removed). The earliest 8,403 orders (`2025-04-01` to `2026-04-01`) trained the model; the latest 2,101 unseen orders (`2026-04-02` to `2026-06-30`, 242 actual returns = 11.52%) formed the unseen validation holdout. Post-dispatch export fields (`last_service_event_type`, `pickup_scheduled_at`) were strictly excluded to prevent target leakage.
@@ -44,6 +49,6 @@ Using Operations Policy v4.1 figures (**₹1,150** operational cost per return o
 - **Queue discipline:** Manual review of the ~44 high-risk non-Shield orders must complete within 24 hours to avoid triggering the 12% cancellation rate.
 
 ## 5. Actions for Next Week
-1. **Launch pilot on the 881 flagged recent orders** (44 High Risk non-Shield verification + 837 Medium Risk / Shield VIP confirmation calls) via the Kestrel Ops Dashboard.
+1. **Launch pilot on the 881 flagged recent orders** (`860` ₹45 confirmation calls across Medium Risk + High-Risk Shield VIPs, plus `21` High-Risk non-Shield manual verification checks) via the Kestrel Ops Dashboard.
 2. **Track operational outcomes:** Log call completion rates, <24h manual review turnaround, and Shield VIP feedback with Meenal Joshi's desk.
 3. **30-day Finance reconciliation:** Compare actual post-dispatch return rates on called vs uncalled orders with Farhan Sheikh before expanding thresholds.

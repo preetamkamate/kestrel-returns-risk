@@ -556,6 +556,25 @@ input, select {
   color: var(--text-muted);
 }
 
+.insights-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.insight-group h3 {
+  margin: 0 0 10px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
 @media (max-width: 960px) {
   .app-shell {
     grid-template-columns: 1fr;
@@ -567,7 +586,7 @@ input, select {
     flex-direction: row;
     flex-wrap: wrap;
   }
-  .kpi-grid, .grid-2, .form-grid, .mini-metrics-grid {
+  .kpi-grid, .grid-2, .form-grid, .mini-metrics-grid, .insights-grid {
     grid-template-columns: 1fr;
   }
 }
